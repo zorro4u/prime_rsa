@@ -224,7 +224,7 @@ class Toolbox:
     def looping_question():
         """repeating the loop
         """
-        msg_input = '\nRepeat ? '
+        msg_input = '\nRepeat? '
         answ = Toolbox.input_bool(msg_input)
         if answ:
             print('-'*40)

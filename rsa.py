@@ -21,7 +21,7 @@ from output_helper import Color as c
 ##
 # default values if not user inputs
 MESSAGE_DEFAULT = 'Knalltütenkasper'
-KEY_DEFAULT = 1024
+KEY_DEFAULT     = 1024
 
 # 54/11sec, 56/30s, 58/56sec, 60/4m ... 4096/15sec
 KEY_UNTIL = 60            # calculating all primes within a small range
@@ -29,9 +29,10 @@ KEY_ABOVE = 256           # search primes via MRT probability
 DEFAULT_EXPONENT = 65537  # default public key exponent
 
 RSA_DIC = {
-    'p_list': [],
+    'p_list'   : [],
     'len_array': [],
-    'keysize': 0}
+    'keysize'  : 0
+}
 
 
 ## ----------------
@@ -151,7 +152,7 @@ def is_acceptable(p: int, q: int, total: int) -> bool:
 def find_two_primes(prime_bits: int) -> tuple[int, int]:
     """find two prime numbers within a range
     """
-    key_bits = prime_bits * 2
+    key_bits   = prime_bits * 2
     shift_bits = prime_bits // 16
     p_bits = prime_bits + shift_bits
     q_bits = prime_bits - shift_bits
@@ -175,13 +176,12 @@ def find_two_primes(prime_bits: int) -> tuple[int, int]:
 def get_prime_pair(bits: int) -> tuple[int, int]:
     """calulate prime numbers in a bit range & search for a prime pair
     """
-    #global RSA_DIC
-    p_list = RSA_DIC['p_list']
+    p_list    = RSA_DIC['p_list']
     len_array = RSA_DIC['len_array']
 
     start = time.perf_counter()
     key_bits = bits * 2
-    p_range = 2**bits
+    p_range  = 2**bits
     print(f"\nPrime Number Calculation: 2^{bits} / [{tb.format_int(p_range)}]")
 
     # get primes
@@ -192,7 +192,7 @@ def get_prime_pair(bits: int) -> tuple[int, int]:
         # calculate all primes
         p = prime_evaluate(p_range)
         primes = [val for val, prime in enumerate(p) if prime]
-        RSA_DIC['p_list'] = primes
+        RSA_DIC['p_list']    = primes
         RSA_DIC['len_array'] = len(p)
 
     end = time.perf_counter()
@@ -312,7 +312,8 @@ def generate_rsa_key(n_bits: int):
             f'Generating RSA {c.GREEN}{n_bits}{c.OFF} bit key. This may take some time...')
     else:
         print(
-            f'Generating RSA {c.GREEN}{n_bits}{c.OFF} bit key...')
+            f'Generating RSA {c.GREEN}{n_bits}{c.OFF} bit key...'
+        )
     start = time.perf_counter()
 
     while True:
@@ -335,6 +336,7 @@ def generate_rsa_key(n_bits: int):
             d = calc_private_key_v2(e, phi_n)
 
             break
+
         except ValueError:
             pass
 
@@ -388,18 +390,16 @@ def decrypt(cypher_code: int, private_key: tuple[int, int]) -> str|int:
 def user_input() -> tuple[str, int]:
     """User Input
     """
-    #global RSA_DIC
-
     # Input Message
     txt1 = 'Message to encrypt: '
-    msg = input(txt1)
+    msg  = input(txt1)
 
     # [enter] -> default message
     if len(msg) == 0:
         msg = str(MESSAGE_DEFAULT)
-        up = '\33[1A'
+        up  = '\33[1A'
         right = f'\33[{len(txt1)}C'
-        print(f'{up}{right}{c.GREY}{msg}{c.OFF}')   # 1Up, xRight
+        print(f'{up}{right}{msg}')   # 1Up, xRight
 
     # message bit length for n_key minimum
     k = tb.ascii_string_to_integer(msg).bit_length() + 2
@@ -413,15 +413,18 @@ def user_input() -> tuple[str, int]:
 
     # n_key-size shorter then message, increase key size
     if size < default:
+        enter = not size
         size = default if in_calc_range(default) else KEY_ABOVE
         # (-9)factor, depending on specific formatting txt2
         right = f'\33[{len(txt2)-9}C'
         up = '\33[1A'
-        print(f'{up}{right}{c.GREY}{size:<10}{c.OFF}')
-        print('The key size was increased upper message size.')
+        print(f'{up}{right}{size:<10}')
+        if not enter:
+            print('The key size was set to larger the message size.')
 
     print()
     RSA_DIC['keysize'] = size
+
     return msg, size
 
 
@@ -436,25 +439,28 @@ def summary_output(out: dict) -> None:
     decrypted) = out['msg']
 
     m_bit = tb.ascii_string_to_integer(message).bit_length()
-    c_bit = encrypted.bit_length()
-    e_dat = f'{c.YELLOW}{e}{c.OFF}' if e != DEFAULT_EXPONENT else f'{e}'
-    if len(str(encrypted)) > 30:
-        c_dat = f"{str(encrypted)[:30]}..."
-    else:
-        c_dat = f"{encrypted}"
+    c_bit = int(encrypted).bit_length()
 
-    print(f"p: [{len(str(p)):>4}d {p.bit_length():>5}b]")
-    print(f"q: [{len(str(q)):>4}d {q.bit_length():>5}b]")
-    print(f"n: [{len(str(n)):>4}d {c.GREEN}{n.bit_length():>5}{c.OFF}b]")
-    print(f"d: [{len(str(d)):>4}d {d.bit_length():>5}b]")
-    print(f"e: [{len(str(e)):>4}d {e.bit_length():>5}b] {e_dat}\n")
+    cut = 30
+    p_str = p if len(str(p)) < cut else f'{str(p)[:cut]}...'
+    q_str = q if len(str(q)) < cut else f'{str(q)[:cut]}...'
+    n_str = n if len(str(n)) < cut else f'{str(n)[:cut]}...'
+    d_str = d if len(str(d)) < cut else f'{str(d)[:cut]}...'
+    e_str = f'{c.YELLOW}{e}{c.OFF}' if e != DEFAULT_EXPONENT else e
+    c_str = encrypted if len(str(encrypted)) < cut else f'{str(encrypted)[:cut]}...'
+
+    print(f"p: [{len(str(p)):>4}d {int(p).bit_length():>4}b] {p_str}")
+    print(f"q: [{len(str(q)):>4}d {int(q).bit_length():>4}b] {q_str}")
+    print(f"n: [{len(str(n)):>4}d {c.GREEN}{int(n).bit_length():>4}{c.OFF}b] {n_str}")
+    print(f"d: [{len(str(d)):>4}d {int(d).bit_length():>4}b] {d_str}")
+    print(f"e: [{len(str(e)):>4}d {int(e).bit_length():>4}b] {e_str}\n")
 
     print(f"Original message: [{len(str(message))}d {m_bit}b] \n{c.BLUE}{message}{c.OFF}\n")
-    print(f"ENCRYPTED MESSAGE (c=m^e mod n): [{len(str(encrypted))}d {c_bit}b] \n{c_dat}\n")
+    print(f"ENCRYPTED MESSAGE (c=m^e mod n): [{len(str(encrypted))}d {c_bit}b] \n{c_str}\n")
     print(f"DECRYPTED MESSAGE (m=c^d mod n): \n{c.BLUE}{decrypted}{c.OFF}")
 
     if str(decrypted) == message:
-        print("\nRound-trip OK: encrypt then decrypt returns the original message.")
+        print("\nRound-trip OK: \nencrypt then decrypt returns the original message.")
 
 
 
@@ -464,7 +470,7 @@ def summary_output(out: dict) -> None:
 def rsa():
     """RSA encrypt/decrypt test algoritm
     """
-    message = MESSAGE_DEFAULT
+    message  = MESSAGE_DEFAULT
     key_size = KEY_DEFAULT
 
     # set the values
@@ -482,8 +488,8 @@ def rsa():
     # show the result
     out = {
         'keys': (public, private, primes),
-        'msg':  (message, encrypted, decrypted)
-        }
+        'msg' : (message, encrypted, decrypted)
+    }
     summary_output(out)
 
 

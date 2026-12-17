@@ -77,10 +77,10 @@ def prime_evaluate(max_value):
         return [False]
 
     starttime = time.time()
-    primes = [True] * (max_value+1)    # bool. Array => True
+    primes    = [True] * (max_value+1)    # bool. Array => True
     primes[0] = False
     primes[1] = False
-    max_sqrt = int(math.floor(max_value**0.5) + 1)
+    max_sqrt  = int(math.floor(max_value**0.5) + 1)
 
     # Schleife ab 2 und dann über ungerade Zahlen bis zur Wurzel des Endwertes
     # [2,3,5,7,..]
@@ -189,7 +189,7 @@ def prime_factoring(value_to_check):
     if value > 1:
         pf.append(value)
 
-    endtime = time.time()
+    endtime  = time.time()
     duration = tb.change_time_to_string(endtime - starttime)
     print(tb.format_int(value_to_check,'_'), ':', duration)
     print(value_to_check==multiplying_items(pf), pf)
@@ -358,5 +358,6 @@ def main():
 if __name__ == '__main__':
     main()
     input()
+
 
 # EOF
