@@ -86,10 +86,12 @@ def randint(max_val: int) -> int:
 def miller_rabin_test(n: int, k: int) -> bool:
     """check if n probably prime
     """
-    if not n & 1:
-        return False
+    low = (2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97)
+    if n in low:
+        return True
 
-    if n < 2:
+    # returns if even (0) (bitwise AND)
+    if not n & 1:
         return False
 
     d = n - 1
@@ -97,7 +99,7 @@ def miller_rabin_test(n: int, k: int) -> bool:
 
     while not d & 1:
         r += 1
-        d >>= 1
+        d >>= 1     # the bits shifted to the right by 1. (= d // 2^1)
 
     for _ in range(k):
         a = randint(n - 3) + 1
@@ -363,6 +365,7 @@ def encrypt(message: int|str, public_key: tuple[int, int]) -> int:
     msg = message
     n, e = public_key
 
+    # convert message in numeric ascii-code
     if isinstance(msg, int):
         msg = str(msg)
     m = tb.ascii_string_to_integer(msg)
@@ -370,7 +373,7 @@ def encrypt(message: int|str, public_key: tuple[int, int]) -> int:
     return pow(m, e, n)
 
 
-def decrypt(cypher_code: int, private_key: tuple[int, int]) -> str|int:
+def decrypt(cypher_code: int, private_key: tuple[int, int]) -> str:
     """
     Decrypt the given ciphertext using the recipient's private key.
 
@@ -397,7 +400,7 @@ def user_input() -> tuple[str, int]:
 
     # [enter] -> default message
     if len(msg) == 0:
-        msg = str(MESSAGE_DEFAULT)
+        msg = MESSAGE_DEFAULT
         up  = '\33[1A'
         right = f'\33[{len(txt1)}C'
         print(f'{up}{right}{msg}')   # 1Up, xRight
