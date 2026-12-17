@@ -128,7 +128,7 @@ class Toolbox:
 
 
     @staticmethod
-    def integer_to_ascii(number: int) -> str|int:
+    def integer_to_ascii(number: int) -> str:
         """Zahlenfolge in ASCII-Zeichen wandeln
         """
         space = " "
@@ -168,8 +168,8 @@ class Toolbox:
             i += 1
             ct1 += 1
 
-        if text.isdigit():
-            return int(text)
+        #if text.isdigit():
+        #    return int(text)
 
         return text
 
@@ -221,7 +221,7 @@ class Toolbox:
 
 
     @staticmethod
-    def looping_question():
+    def looping_question() -> bool:
         """repeating the loop
         """
         msg_input = '\nRepeat? '

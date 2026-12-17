@@ -370,7 +370,7 @@ def encrypt(message: int|str, public_key: tuple[int, int]) -> int:
     return pow(m, e, n)
 
 
-def decrypt(cypher_code: int, private_key: tuple[int, int]) -> str|int:
+def decrypt(cypher_code: int, private_key: tuple[int, int]) -> str:
     """
     Decrypt the given ciphertext using the recipient's private key.
 
