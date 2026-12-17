@@ -4,5 +4,6 @@
 # Primzahlen / RSA Algorithmus
 
 ### Screenshot
-<img width="240" alt="rsa" src="/rsa_screenshot.png">
+[ <i>rsa.py</i> ]<br>
+<img width="500" alt="rsa" src="/rsa_screenshot.png">
 
