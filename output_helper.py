@@ -41,7 +41,7 @@ class Toolbox:
     """
 
     @staticmethod
-    def change_time_to_string(sec_to_convert):
+    def change_time_to_string(sec_to_convert: float) -> str:
         """
         TimeConverter
         0.321456 -> '0.321 sec'
@@ -96,7 +96,7 @@ class Toolbox:
 
 
     @staticmethod
-    def space_filler(a, b):
+    def space_filler(a, b) -> str:
         """führende Leerstellen statt Nullen wie bei zfill(x) ausgeben
         """
         space = ''
@@ -106,8 +106,8 @@ class Toolbox:
 
 
     @staticmethod
-    def format_int(i, sep='.'):
-        """Tausender Trennzeichen ausgeben
+    def format_int(i: int, sep='.') -> str:
+        """Integer mit Tausender-Trennzeichen ausgeben
         """
         cyc = cycle(['', '', sep])
         s = str(i)
