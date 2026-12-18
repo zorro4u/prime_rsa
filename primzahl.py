@@ -55,8 +55,6 @@ elif find_prime:
 # default
 else:
     find_prime  = True
-    MAX_PRIME   = 10
-    SHOW_PRIMES = True
 
 
 # ----------- #
