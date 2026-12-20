@@ -59,7 +59,7 @@ else:
 
 # ----------- #
 
-def prime_evaluate(max_value):
+def prime_evaluate(max_value: int) -> list[bool]:
     """
     Jede Zahl zwischen 1 und max_value wird zuerst als Primzahl angenommen
     und der Wert mit True vorbelegt. Da prime[0] die 0 und prime[1] die 1 repräsentiert
@@ -99,7 +99,7 @@ def prime_evaluate(max_value):
     return primes   # bool Array über alle Zahlen
 
 
-def prime_in_prime(max_value):
+def prime_in_prime(max_value: int) -> list[bool]:
     """
     aus einem Prime-Array diejenigen Zahlen finden,
     deren Ziffern ebenso Primzahlen sind.
@@ -131,7 +131,7 @@ def prime_in_prime(max_value):
     return primes
 
 
-def prime_factoring(value_to_check):
+def prime_factoring(value_to_check: int) -> list:
     """
     Liste von Primfaktoren einer Zahl (>1)
     mit einfacher Sieb-Methode
@@ -195,7 +195,7 @@ def prime_factoring(value_to_check):
     return pf   # Liste der Primfaktoren
 
 
-def multiplying_items(array):
+def multiplying_items(array: list) -> int:
     """multipliziert alle Listenelemente
     """
     value = 1
@@ -226,7 +226,7 @@ def lcmm(*args):
 #print(lcmm(6, 13, 27, 84))
 
 
-def checksum(value):
+def checksum(value) -> int:
     """Quersumme
     """
     return sum(int(digit) for digit in str(abs(value)))
@@ -234,7 +234,7 @@ def checksum(value):
 
 # ----------- #
 
-def output_primes(primes):
+def output_primes(primes: list) -> None:
     """Ausgabe aller gefundenen Primzahlen
     """
     # 'primes' - bool. Array über gesamten Bereich
@@ -305,7 +305,7 @@ def output_primes(primes):
     print()
 
 
-def output_summary():
+def output_summary() -> None:
     """Ausgabe der Ergebnisse
     """
     temp  = [True for _, prime in enumerate(PRIMES) if prime]
