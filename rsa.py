@@ -46,10 +46,9 @@ def find_prime(bits: int) -> int:
     return MRT.get_prime(bits)
 
 
-def is_acceptable(p: int, q: int, total: int) -> bool:
+def primepair_okay(p: int, q: int, total: int) -> bool:
     """check prime pair
     """
-    # n_key < 256: no prime pair founded
     if p == q:
         return False
 
@@ -70,7 +69,7 @@ def find_two_primes(prime_bits: int) -> tuple[int, int]:
 
     # together, they equal the target of key length target
     change_p = False
-    while not is_acceptable(p, q, key_bits):
+    while not primepair_okay(p, q, key_bits):
         if change_p:
             p = find_prime(p_bits)
         else:
@@ -113,7 +112,7 @@ def get_prime_pair(bits: int) -> tuple[int, int]:
 
     # together, they equal the target of key length target
     change_p = False
-    while not is_acceptable(p, q, key_bits):
+    while not primepair_okay(p, q, key_bits):
         # search new pair
         if change_p:
             p = secrets.choice(primes)
@@ -179,6 +178,11 @@ def calc_private_key_v2(e: int, phi: int) -> int:
     d = u0 % phi
     if d < 0:
         d += phi
+
+    if (e * d) % phi != 1:
+        # Determine d as d ≡ e - 1 (mod φ(n)).
+        # d must be modular multiplicative inverse of e modulo φ(n).
+        raise ValueError('e and d are not multiplicative inverse')
     assert (e * d) % phi == 1, "internal error: inverse not found"
 
     return d
@@ -195,16 +199,12 @@ def in_calc_range(key_bit: int) -> bool:
       2. undefined range
       3. search primes via MRT probability
     """
-    return key_bit < KEY_UNTIL or key_bit >= KEY_ABOVE
+    return key_bit <= KEY_UNTIL or key_bit >= KEY_ABOVE
 
 
-def generate_rsa_key(n_bits: int):
+def generate_rsa_key(n_bits: int) -> tuple:
     """
     Return an RSA key pair generated using primes p and q.
-
-    The return value is a tuple containing two tuples:
-      1. The first tuple is the private key, containing (p, q, d).
-      2. The second tuple is the public key, containing (n, e).
 
     Preconditions:
         - p and q are prime
@@ -225,9 +225,12 @@ def generate_rsa_key(n_bits: int):
     start = time.perf_counter()
 
     while True:
-        if n_bits < KEY_UNTIL:
+        # two different prime algorithms available
+        if n_bits <= KEY_UNTIL:
+            # calculate all primes in the range and get two of them
             p, q = get_prime_pair(n_bits // 2)
         else:
+            # get two most probable primes
             p, q = find_two_primes(n_bits // 2)
 
         # Compute the product of p and q
@@ -240,10 +243,11 @@ def generate_rsa_key(n_bits: int):
             e = calc_public_key(phi_n)
 
             # Choose d such that e * d % phi_n = 1.
-            #d = calc_private_key(e, phi_n)
-            d = calc_private_key_v2(e, phi_n)
+            # or generate a ValueError to repeat the loop and get new primes
+            d = calc_private_key(e, phi_n)
+            #d = calc_private_key_v2(e, phi_n)
 
-            break
+            break   # e and d okay, leave the 'while'-loop
 
         except ValueError:
             pass
