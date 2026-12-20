@@ -14,6 +14,7 @@ import secrets
 from math import gcd
 
 from primzahl import prime_evaluate
+from mrt import MRT
 from output_helper import Toolbox as tb
 from output_helper import Color as c
 
@@ -25,8 +26,8 @@ MESSAGE_DEFAULT = 'Knalltütenkasper'
 KEY_DEFAULT     = 1024
 
 # 54/11sec, 56/30s, 58/56sec, 60/4m ... 4096/15sec
-KEY_UNTIL = 60            # calculating all primes within a small range
-KEY_ABOVE = 256           # search primes via MRT probability
+KEY_UNTIL = 32            # calculating all primes within a small range
+KEY_ABOVE = 32            # search primes via MRT probability
 DEFAULT_EXPONENT = 65537  # default public key exponent
 
 RSA_DIC = {
@@ -39,106 +40,10 @@ RSA_DIC = {
 ## ----------------
 ## Calculating Prime
 ##
-def random_int_v0(bits: int) -> int:
-    """random integer, bit ranged
-    """
-    bits = bits if bits >= 8 else 8
-    #random_bytes = os.urandom(bits//8)
-    random_bytes = secrets.token_bytes(bits//8)
-    return int.from_bytes(random_bytes, 'big', signed=False)
-
-
-def random_int(bits: int) -> int:
-    """random integer, bit ranged
-    """
-    bits = bits if bits >= 8 else 8
-    return secrets.randbits(bits)
-    #return secrets.SystemRandom().randrange(2**bits)
-
-
-def random_odd_int(bits: int) -> int:
-    """random odd integer for prime calculating
-    """
-    val = random_int(bits)
-    # val = val + 1 if val % 2 == 0 else val
-    return val | 1    # bitwise OR
-
-
-def randint(max_val: int) -> int:
-    """random integer for MRT
-    """
-    bit_size = int(max_val).bit_length()
-
-    tried = 0
-    while True:
-        val = random_int(bit_size)
-        if val <= max_val:
-            break
-
-        if tried % 10 == 0 and tried:
-            bit_size -= 1
-
-        tried += 1
-
-    return val
-
-
-def miller_rabin_test(n: int, k: int) -> bool:
-    """check if n probably prime
-    """
-    low = (2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97)
-    if n in low:
-        return True
-
-    # returns if even (0) (bitwise AND)
-    if not n & 1:
-        return False
-
-    d = n - 1
-    r = 0
-
-    while not d & 1:
-        r += 1
-        d >>= 1     # the bits shifted to the right by 1. (= d // 2^1)
-
-    for _ in range(k):
-        a = randint(n - 3) + 1
-        x = pow(a, d, n)
-
-        if x == 1 or x == n - 1:
-            continue
-
-        for _ in range(r - 1):
-            x = pow(x, 2, n)
-            if x == 1:
-                return False
-            if x == n - 1:
-                break
-        else:
-            return False
-
-    return True
-
-
 def find_prime(bits: int) -> int:
     """find a prime
     """
-    # 8bit (256) range minimum
-    bits = bits if bits >= 8 else 8
-    bit_size = 0
-
-    if bits >= 1500:
-        bit_size = 3
-    elif bits >= 1024:
-        bit_size = 4
-    elif bits >= 512:
-        bit_size = 7
-
-    while True:
-        prime_number = random_odd_int(bits)
-
-        if miller_rabin_test(prime_number, bit_size + 1):
-            return prime_number
+    return MRT.get_prime(bits)
 
 
 def is_acceptable(p: int, q: int, total: int) -> bool:
