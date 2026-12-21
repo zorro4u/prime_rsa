@@ -2,12 +2,12 @@
 RSA Encrypt/Decrypt Algorithm
 ---
 Tutorial, Testing, Learning
-User Input
+User Input, UTF-8 supported
 ---
 based on John Dewey/2024
 https://medium.com/@johndewey02003/rsa-encryption-algorithm-with-implementation-in-python-eed2ab421e81
 ---
-2026 zorro4u
+2026, zorro4u
 """
 import time
 import secrets
@@ -22,10 +22,9 @@ from output_helper import Color as c
 ## ----------------
 ##
 # default values if not user inputs
-MESSAGE_DEFAULT = 'Knalltütenkasper'
+MESSAGE_DEFAULT = '*** 1€ for all ***'
 KEY_DEFAULT     = 1024
 
-# 54/11sec, 56/30s, 58/56sec, 60/4m ... 4096/15sec
 KEY_UNTIL = 32            # calculating all primes within a small range
 KEY_ABOVE = 32            # search primes via MRT probability
 DEFAULT_EXPONENT = 65537  # default public key exponent
@@ -202,6 +201,19 @@ def in_calc_range(key_bit: int) -> bool:
     return key_bit <= KEY_UNTIL or key_bit >= KEY_ABOVE
 
 
+def key_normalize(key: int) -> int:
+    """ Key Size normalize to 8*2^n
+    """
+    key = key if key else 1
+    base  = 8
+    knorm = 0
+    n = 0
+    while key > knorm:
+        knorm = base * 2**n
+        n += 1
+    return knorm
+
+
 def generate_rsa_key(n_bits: int) -> tuple:
     """
     Return an RSA key pair generated using primes p and q.
@@ -297,8 +309,13 @@ def decrypt(cypher_code: int, private_key: tuple[int, int]) -> str:
     # returns an integer as an utf-8 string
     msg_len = (m.bit_length() + 7) // 8 or 1    # counts byte length
     msg_enc = m.to_bytes(msg_len)               # int -> bytes
+    try:
+        msg_str = msg_enc.decode('utf-8')
 
-    return msg_enc.decode('utf-8')
+    except UnicodeDecodeError:
+        exit('\nKEY_ERROR: message size greater than key size.\n')
+
+    return msg_str
 
 
 ## ----------------
@@ -308,7 +325,7 @@ def user_input() -> tuple[str, int]:
     """User Input
     """
     # Input Message
-    txt1 = 'Message to encrypt: '
+    txt1 = 'Message to encrypt : '
     msg  = input(txt1)
 
     # [enter] -> default message
@@ -319,25 +336,30 @@ def user_input() -> tuple[str, int]:
         print(f'{up}{right}{msg}')   # 1Up, xRight
 
     # message bit length for n_key minimum
-    k_bit = len(msg.encode('utf-8')) * 8 + 2        # key > msg+2, (byte*8+2)
-    key_min = k_bit + 1 if k_bit % 2 else k_bit     # even bit size
+    m_bit = len(msg.encode('utf-8')) * 8        # byte*8
 
     # Input Key Size
-    default = key_min if key_min else KEY_DEFAULT
-    kstr = f'({default})'
-    txt2 = f"RSA key size {c.GREY}{kstr:>5}{c.OFF}: "
+    kstr = f'>{m_bit}'
+    txt2 = f"RSA key size {c.GREY}{kstr:>5}{c.OFF} : "
     size = tb.input_int(txt2)
+    size = key_normalize(size)    # -> 8*2^n
 
-    # n_key-size shorter then message, increase key size
-    if size < default:
-        enter = not size
-        size = default if in_calc_range(default) else KEY_ABOVE
+    # key-size shorter then message, increase key size above
+    key_min = m_bit + 1 if m_bit % 2 else m_bit     # even bit size
+    key_min += 2                                    # key > message
+    key_min = key_normalize(key_min)
+    if size < key_min:
+        size = key_min if in_calc_range(key_min) else KEY_ABOVE
+
         # (-9)factor, depending on specific formatting txt2
         right = f'\33[{len(txt2)-9}C'
         up = '\33[1A'
         print(f'{up}{right}{size:<10}')
-        if not enter:
-            print('The key size was set to larger the message size.')
+
+    if size > 6000:
+        quest = f'\nShould start the time-consuming {size}b key generation now? '
+        if not tb.input_bool(quest):
+            exit()
 
     print()
     RSA_DIC['keysize'] = size
