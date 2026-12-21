@@ -372,7 +372,7 @@ def summary_output(out: dict) -> None:
     print(f"d: [{len(str(d)):>4}d {int(d).bit_length():>4}b] {d_str}")
     print(f"e: [{len(str(e)):>4}d {int(e).bit_length():>4}b] {e_str}\n")
 
-    print(f"Original message: [{len(str(message))}d {m_bit}b] \n{c.BLUE}{message}{c.OFF}\n")
+    print(f"Original message: [{len(str(message))}c {m_bit}b] \n{c.BLUE}{message}{c.OFF}\n")
     print(f"ENCRYPTED MESSAGE (c=m^e mod n): [{len(str(encrypted))}d {c_bit}b] \n{c_str}\n")
     print(f"DECRYPTED MESSAGE (m=c^d mod n): \n{c.BLUE}{decrypted}{c.OFF}")
 
