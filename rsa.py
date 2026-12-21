@@ -116,16 +116,15 @@ def key_normalize(key: int) -> int:
     # no normalize above, time-consuming aspect
     if key > 4096:
         return key
+
     # no zero key
     key = key if key else 1
 
-    base  = 8
-    knorm = 0
-    n = 0
-    while key > knorm:
-        knorm = base * 2**n
-        n += 1
-    return knorm
+    # 8 * 2^n
+    n = 8
+    while key > n:
+        n = n * 2
+    return n
 
 
 def generate_rsa_key(n_bits: int) -> tuple:
