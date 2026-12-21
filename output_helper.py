@@ -227,7 +227,8 @@ class Toolbox:
         msg_input = '\nRepeat? '
         answ = Toolbox.input_bool(msg_input)
         if answ:
-            print('-'*40)
+            print('\n' + '-'*40, end='')
+        print()
         return answ
 
 
