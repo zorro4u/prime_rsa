@@ -169,7 +169,7 @@ def generate_rsa_key(n_bits: int) -> tuple:
     end = time.perf_counter()
     duration = tb.change_time_to_string(end - start)
     print(
-        f'Key generation completed after {duration}.\n'
+        f'Key generation completed after {duration}\n'
     )
     return (n, e), (n, d), (p, q)   # public, private, primes
 

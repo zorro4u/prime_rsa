@@ -44,7 +44,7 @@ class Toolbox:
     def change_time_to_string(sec_to_convert: float) -> str:
         """
         TimeConverter
-        0.321456 -> '0.321 sec'
+        0.321456 -> '321 msec'
         5.321456 -> '5.32 sec'
         45.32145 -> '45.3 sec'
         105.3214 -> '1m 41s'
@@ -55,15 +55,16 @@ class Toolbox:
         time_str = ""
         day = hour = minute = second = 0
 
-        if sec_to_convert < 10**-6:   # nano
-            sec = 0
-            time_list = [sec, " nsec"]
-        elif sec_to_convert < 10**-3: # micro
-            sec = int(round(sec_to_convert*10**6, 0))
-            time_list = [sec, " usec"]
-        elif sec_to_convert < 1:      # milli
-            sec = int(round(sec_to_convert*10**3, 0))
-            time_list = [sec, " msec"]
+        if sec_to_convert < 10**-6:   # nano, nsec
+            nsec = 0
+            time_list = [nsec, " nsec"]
+        elif sec_to_convert < 10**-3: # micro, µsec
+            usec = int(round(sec_to_convert*10**6, 0))
+            msec = f'{usec/1000:.2f}'
+            time_list = [msec, " msec"]
+        elif sec_to_convert < 1:      # milli, msec
+            msec = int(round(sec_to_convert*10**3, 0))
+            time_list = [msec, " msec"]
         else:
             # seconds, comma formated
             if sec_to_convert < 10:
