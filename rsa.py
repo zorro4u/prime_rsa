@@ -269,15 +269,15 @@ def encrypt(message: int|str, public_key: tuple[int, int]) -> int:
 
     Preconditions:
         - public_key is a valid RSA public key (n, e)
-        - 0 < plaintext < n_key
+        - 0 <= plaintext < n_key
     """
     msg = message
     n, e = public_key
 
-    # convert message in numeric ascii-code
+    # convert message in a numeric utf-8 integer code
     if isinstance(msg, int):
         msg = str(msg)
-    m = tb.ascii_string_to_integer(msg)
+    m = int.from_bytes(msg.encode('utf-8'))
 
     return pow(m, e, n)
 
@@ -294,7 +294,11 @@ def decrypt(cypher_code: int, private_key: tuple[int, int]) -> str:
     n, d = private_key
     m = pow(c, d, n)
 
-    return tb.integer_to_ascii(m)
+    # returns an integer as an utf-8 string
+    msg_len = (m.bit_length() + 7) // 8 or 1    # counts byte length
+    msg_enc = m.to_bytes(msg_len)               # int -> bytes
+
+    return msg_enc.decode('utf-8')
 
 
 ## ----------------
@@ -315,8 +319,8 @@ def user_input() -> tuple[str, int]:
         print(f'{up}{right}{msg}')   # 1Up, xRight
 
     # message bit length for n_key minimum
-    k = tb.ascii_string_to_integer(msg).bit_length() + 2
-    key_min = k + 1 if k % 2 else k     # even bits
+    k_bit = len(msg.encode('utf-8')) * 8 + 2        # key > msg+2, (byte*8+2)
+    key_min = k_bit + 1 if k_bit % 2 else k_bit     # even bit size
 
     # Input Key Size
     default = key_min if key_min else KEY_DEFAULT
@@ -351,7 +355,7 @@ def summary_output(out: dict) -> None:
     encrypted,
     decrypted) = out['msg']
 
-    m_bit = tb.ascii_string_to_integer(message).bit_length()
+    m_bit = len(message.encode('utf-8')) * 8
     c_bit = int(encrypted).bit_length()
 
     cut = 30
@@ -374,6 +378,8 @@ def summary_output(out: dict) -> None:
 
     if str(decrypted) == message:
         print("\nRound-trip OK: \nencrypt then decrypt returns the original message.")
+    else:
+        print(f"\nRound-trip {c.RED}failed{c.OFF}")
 
 
 

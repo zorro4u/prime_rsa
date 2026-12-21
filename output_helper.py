@@ -231,4 +231,31 @@ class Toolbox:
         return answ
 
 
+    @staticmethod
+    def utf_round(msg: str) -> None:
+        """utf encode decode round
+        """
+        msg_enc = msg.encode('utf-8')
+        msg_l0  = len(msg_enc) or 1         # byte
+        msg_l1  = len(msg_enc) * 8 or 8     # bit
+        msg_int = int.from_bytes(msg_enc)
+        msg_l2  = msg_int.bit_length()      # bit
+        msg_l3  = (msg_int.bit_length() + 7) // 8 * 8 or 8  # bit
+        msg_l4  = (msg_int.bit_length() + 7) // 8 or 1      # byte
+        msg_enc = msg_int.to_bytes(msg_l4)
+        msg_dec = msg_enc.decode('utf-8')
+        print('msg \t', msg)
+        print('msg_enc ', msg_enc)
+        print('msg_l0 \t', msg_l0)
+        print('msg_l1 \t', msg_l1)
+        print('msg_int ' , msg_int)
+        print('msg_l2 \t', msg_l2)
+        print('msg_l3 \t', msg_l3)
+        print('msg_l4 \t', msg_l4)
+        print('msg_enc ', msg_enc)
+        print('msg_dec ', msg_dec)
+        print()
+
+
+
 # EOF
