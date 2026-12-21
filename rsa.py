@@ -13,7 +13,6 @@ import time
 import secrets
 from math import gcd
 
-from primzahl import prime_evaluate
 from mrt import MRT
 from output_helper import Toolbox as tb
 from output_helper import Color as c
@@ -22,18 +21,9 @@ from output_helper import Color as c
 ## ----------------
 ##
 # default values if not user inputs
-MESSAGE_DEFAULT = '*** 1€ for all ***'
-KEY_DEFAULT     = 1024
-
-KEY_UNTIL = 32            # calculating all primes within a small range
-KEY_ABOVE = 32            # search primes via MRT probability
+MESSAGE_DEFAULT  = '*** 1€ for all ***'
+KEY_DEFAULT      = 1024
 DEFAULT_EXPONENT = 65537  # default public key exponent
-
-RSA_DIC = {
-    'p_list'   : [],
-    'len_array': [],
-    'keysize'  : 0
-}
 
 
 ## ----------------
@@ -79,50 +69,6 @@ def find_two_primes(prime_bits: int) -> tuple[int, int]:
     return max(p, q), min(p, q)
 
 
-def get_prime_pair(bits: int) -> tuple[int, int]:
-    """calulate prime numbers in a bit range & search for a prime pair
-    """
-    p_list    = RSA_DIC['p_list']
-    len_array = RSA_DIC['len_array']
-
-    start = time.perf_counter()
-    key_bits = bits * 2
-    p_range  = 2**bits
-    print(f"\nPrime Number Calculation: 2^{bits} / [{tb.format_int(p_range)}]")
-
-    # get primes
-    if len_array and len_array >= p_range:
-        # already calculated
-        primes = [p for p in p_list if p <= p_range]
-    else:
-        # calculate all primes
-        p = prime_evaluate(p_range)
-        primes = [val for val, prime in enumerate(p) if prime]
-        RSA_DIC['p_list']    = primes
-        RSA_DIC['len_array'] = len(p)
-
-    end = time.perf_counter()
-    duration = tb.change_time_to_string(end - start)
-    print(f"founded: {tb.format_int(len(primes))}x in {duration}")
-
-    # choice two primes
-    p = secrets.choice(primes)
-    q = secrets.choice(primes)
-
-    # together, they equal the target of key length target
-    change_p = False
-    while not primepair_okay(p, q, key_bits):
-        # search new pair
-        if change_p:
-            p = secrets.choice(primes)
-        else:
-            q = secrets.choice(primes)
-
-        change_p = not change_p
-
-    return max(p, q), min(p, q)
-
-
 ## ----------------
 ## Calculating Keys
 ##
@@ -161,50 +107,18 @@ def calc_private_key(e: int, phi: int) -> int:
     return d
 
 
-def calc_private_key_v2(e: int, phi: int) -> int:
-    """
-    Extended Euclidean algorithm for the modular inverse.
-
-    Returns the d in [0, phi) such that (e * d) % phi == 1.
-    Raises ValueError if no inverse exists.
-    """
-    u0, u1 = 1, 0
-    a, b = e, phi
-    while b:
-        q = a // b
-        a, b = b, a - q * b
-        u0, u1 = u1, u0 - q * u1
-    d = u0 % phi
-    if d < 0:
-        d += phi
-
-    if (e * d) % phi != 1:
-        # Determine d as d ≡ e - 1 (mod φ(n)).
-        # d must be modular multiplicative inverse of e modulo φ(n).
-        raise ValueError('e and d are not multiplicative inverse')
-    assert (e * d) % phi == 1, "internal error: inverse not found"
-
-    return d
-
-
 ## ----------------
 ## Key Generating Routine
 ##
-def in_calc_range(key_bit: int) -> bool:
-    """key range check
-
-    ranges:
-      1. calculating all primes within a small range
-      2. undefined range
-      3. search primes via MRT probability
-    """
-    return key_bit <= KEY_UNTIL or key_bit >= KEY_ABOVE
-
-
 def key_normalize(key: int) -> int:
     """ Key Size normalize to 8*2^n
     """
+    # no normalize above, time-consuming aspect
+    if key > 4096:
+        return key
+    # no zero key
     key = key if key else 1
+
     base  = 8
     knorm = 0
     n = 0
@@ -222,11 +136,6 @@ def generate_rsa_key(n_bits: int) -> tuple:
         - p and q are prime
         - p != q
     """
-    if not in_calc_range(n_bits):
-        n_bits = KEY_ABOVE
-        print('\nError Finding PrimePair:')
-        print(f'The key size was increased to minimum size {KEY_ABOVE}b')
-
     if n_bits >= 2048:
         print(
             f'Generating RSA {c.GREEN}{n_bits}{c.OFF} bit key. This may take some time...')
@@ -237,13 +146,8 @@ def generate_rsa_key(n_bits: int) -> tuple:
     start = time.perf_counter()
 
     while True:
-        # two different prime algorithms available
-        if n_bits <= KEY_UNTIL:
-            # calculate all primes in the range and get two of them
-            p, q = get_prime_pair(n_bits // 2)
-        else:
-            # get two most probable primes
-            p, q = find_two_primes(n_bits // 2)
+        # get two most probable primes
+        p, q = find_two_primes(n_bits // 2)
 
         # Compute the product of p and q
         n = p * q
@@ -257,7 +161,6 @@ def generate_rsa_key(n_bits: int) -> tuple:
             # Choose d such that e * d % phi_n = 1.
             # or generate a ValueError to repeat the loop and get new primes
             d = calc_private_key(e, phi_n)
-            #d = calc_private_key_v2(e, phi_n)
 
             break   # e and d okay, leave the 'while'-loop
 
@@ -342,28 +245,26 @@ def user_input() -> tuple[str, int]:
     kstr = f'>{m_bit}'
     txt2 = f"RSA key size {c.GREY}{kstr:>5}{c.OFF} : "
     size = tb.input_int(txt2)
-    size = key_normalize(size)    # -> 8*2^n
+    size = size + 1 if size % 2 else size     # even bit size
+    size = key_normalize(size)                # -> 8*2^n
 
     # key-size shorter then message, increase key size above
     key_min = m_bit + 1 if m_bit % 2 else m_bit     # even bit size
     key_min += 2                                    # key > message
     key_min = key_normalize(key_min)
     if size < key_min:
-        size = key_min if in_calc_range(key_min) else KEY_ABOVE
-
+        size = key_min
         # (-9)factor, depending on specific formatting txt2
         right = f'\33[{len(txt2)-9}C'
         up = '\33[1A'
         print(f'{up}{right}{size:<10}')
 
-    if size > 6000:
-        quest = f'\nShould start the time-consuming {size}b key generation now? '
+    if size > 5000:
+        quest = f'\nShould start the time-consuming {size} bit key generation now? '
         if not tb.input_bool(quest):
             exit()
 
     print()
-    RSA_DIC['keysize'] = size
-
     return msg, size
 
 
