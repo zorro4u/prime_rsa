@@ -180,6 +180,7 @@ def generate_rsa_key(n_bits: int) -> tuple:
 def encrypt(message: int|str, public_key: tuple[int, int]) -> int:
     """
     Encrypt the given plaintext using the recipient's public key.
+    (c ≡ m^e mod n)
 
     Preconditions:
         - public_key is a valid RSA public key (n, e)
@@ -199,6 +200,7 @@ def encrypt(message: int|str, public_key: tuple[int, int]) -> int:
 def decrypt(cypher_code: int, private_key: tuple[int, int]) -> str:
     """
     Decrypt the given ciphertext using the recipient's private key.
+    (m ≡ c^d mod n)
 
     Preconditions:
         - private_key is a valid RSA private key (n, d)
@@ -294,9 +296,9 @@ def summary_output(out: dict) -> None:
     print(f"d: [{len(str(d)):>4}d {int(d).bit_length():>4}b] {d_str}")
     print(f"e: [{len(str(e)):>4}d {int(e).bit_length():>4}b] {e_str}\n")
 
-    print(f"Original message: [{len(str(message))}c {m_bit}b] \n{c.BLUE}{message}{c.OFF}\n")
-    print(f"ENCRYPTED MESSAGE (c=m^e mod n): [{len(str(encrypted))}d {c_bit}b] \n{c_str}\n")
-    print(f"DECRYPTED MESSAGE (m=c^d mod n): \n{c.BLUE}{decrypted}{c.OFF}")
+    print(f"Original message:  [{len(str(message))}c {m_bit}b] \n{c.BLUE}{message}{c.OFF}\n")
+    print(f"ENCRYPTED MESSAGE: [{len(str(encrypted))}d {c_bit}b] \n{c_str}\n")
+    print(f"DECRYPTED MESSAGE: \n{c.BLUE}{decrypted}{c.OFF}")
 
     if str(decrypted) == message:
         print("\nRound-trip OK: \nencrypt then decrypt returns the original message.")
