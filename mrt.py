@@ -89,28 +89,28 @@ class MRT:
         # then keep dividing (n-1) by (2^r),
         # incrementing r until d is no longer divisible by 2
         # -> (n-1)=(2^r)*d
-        d = n-1
+        d = n-1             # is even
         r = 0
         while not d & 1:    # even (d % 2 == 0)
             d >>= 1         # the bits shifted to the right by 1. (= d // 2^1)
             r += 1
 
-        # check if deterministic a-base factors available
+        # check if a-base factors available for a deterministic variant
         alist = MRT.a_factor(n)
         if alist:
             k = len(alist)
 
         for i in range(k):
-            # Choose an integer base, 'a' to test with
+            # choose an integer base 'a' to test with
             if alist:
-                # deterministic a-factors for small numbers
+                # a-base for small numbers available
                 a = alist[i]
             else:
-                # Choose a random integer
-                # Ensures 2 <= a <= n-2
+                # choose a random integer
+                # ensures 2 <= a <= n-2
                 #random.randint(2, n-2)     # incl. n-2
                 #random.randrange(2, n-1)   # excl. n-1
-                #secrets.randbelow(n-3) + 2 # excl. n-3, 0..n-4->2..n-2
+                #secrets.randbelow(n-3) + 2
                 a = MRT.randint(n-3) + 2    # excl. n-3, 0..n-4->2..n-2
 
             # compute the odd power modulo n
@@ -120,12 +120,12 @@ class MRT:
                 continue    # probably prime, next run
 
             # start squaring until hit the (n-1)st power
-            for j in range(1, r):
+            for _ in range(1, r):
                 # square the current power
                 x = pow(x, 2, n)
 
-                # let x = a^{2^(j-1) * r}, then note that y = x^2 (mod n)
-                # so, we have x^2 = 1 (mod n)
+                # let x = a^{2^(j-1) * r}, then note that y ≡ x^2 (mod n)
+                # so, we have x^2 ≡ 1 (mod n)
                 # but we know that x != 1 or -1 (mod n)
                 # whence we get that n is composite.
                 if x == 1:
