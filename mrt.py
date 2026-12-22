@@ -85,17 +85,15 @@ class MRT:
         if not n & 1:
             return False    # even (0) (bitwise AND)
 
-        # Set odd d to n-1 as d = (n-1)/(2^r).
-        # Then keep dividing n-1 by 2^r,
+        # set odd d to (n-1) as d=(n-1)/(2^r).
+        # then keep dividing (n-1) by (2^r),
         # incrementing r until d is no longer divisible by 2
-        d = n - 1
+        # -> (n-1)=(2^r)*d
+        d = n-1
         r = 0
         while not d & 1:    # even (d % 2 == 0)
             d >>= 1         # the bits shifted to the right by 1. (= d // 2^1)
             r += 1
-
-        # test that n-1 = 2**r * d
-        assert n-1 == 2**r * d
 
         # check if deterministic a-base factors available
         alist = MRT.a_factor(n)
@@ -118,8 +116,8 @@ class MRT:
             # compute the odd power modulo n
             x = pow(a, d, n)       # a^d mod n, a**d % n
 
-            if x in (1, n - 1):
-                continue    # next 'i'
+            if x in (1, n-1):
+                continue    # probably prime, next run
 
             # start squaring until hit the (n-1)st power
             for j in range(1, r):
@@ -134,9 +132,9 @@ class MRT:
                     return False
 
                 # now, y is a^{2^j * r} mod n
-                if x == n - 1:
+                if x == n-1:
                     a = 0
-                    break   # exit 'for'-loop
+                    break   # probably prime, next run
 
             # 'a' is a strong witness (to compositeness) for n
             if a:
